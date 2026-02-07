@@ -1,0 +1,7 @@
+<li class="todo-item <%= "completed" if todo.completed? %>">
+  <%= button_to toggle_todo_path(todo), method: :patch, class: "todo-checkbox", title: todo.completed? ? "Mark incomplete" : "Mark complete" do %>
+    <%= todo.completed? ? "✓" : "○" %>
+  <% end %>
+  <span class="todo-title"><%= todo.title %></span>
+  <%= button_to "Delete", todo_path(todo), method: :delete, class: "todo-delete", data: { turbo_confirm: "Remove this todo?" } %>
+</li>

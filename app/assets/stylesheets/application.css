@@ -1,0 +1,564 @@
+/*
+ * Todolist — warm stationery-inspired design
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600&display=swap');
+
+:root {
+  --cream: #faf6f0;
+  --parchment: #f3ece1;
+  --ink: #2c2418;
+  --ink-light: #6b5e4f;
+  --ink-faint: #a89b8a;
+  --amber: #c8873e;
+  --amber-glow: #e9a84e;
+  --amber-deep: #a66b2a;
+  --rust: #b84a2d;
+  --sage: #5a7a5e;
+  --sage-light: #e8efe9;
+  --rule: #e2d9cb;
+  --rule-light: #ede7dc;
+  --shadow-soft: rgba(44, 36, 24, 0.06);
+  --shadow-med: rgba(44, 36, 24, 0.1);
+  --radius: 8px;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--parchment);
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Source Sans 3', Georgia, serif;
+  font-weight: 400;
+  color: var(--ink);
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  background: var(--cream);
+  min-height: 100vh;
+  position: relative;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper edge effect */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+  z-index: 10;
+}
+body::before { left: max(0px, calc(50% - 19rem)); }
+body::after { right: max(0px, calc(50% - 19rem)); }
+
+/* ═══════════════════════════════
+   App Header
+   ═══════════════════════════════ */
+
+.app-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--rule);
+  animation: fadeDown 0.4s ease-out;
+}
+
+.user-email {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+  font-weight: 300;
+}
+
+.logout-btn {
+  font-family: 'Source Sans 3', Georgia, serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-light);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.02em;
+}
+
+.logout-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+  background: var(--parchment);
+}
+
+/* ═══════════════════════════════
+   Todo List Page
+   ═══════════════════════════════ */
+
+.todos {
+  animation: fadeUp 0.5s ease-out;
+}
+
+.todos h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 0.25rem;
+  letter-spacing: -0.01em;
+}
+
+.todos .subtitle {
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+  margin-bottom: 2rem;
+  font-weight: 300;
+}
+
+/* ── Add todo form ── */
+
+.todo-form {
+  display: flex;
+  gap: 0.625rem;
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+
+.todo-form input[type="text"] {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  font-family: 'Source Sans 3', Georgia, serif;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  outline: none;
+  transition: all var(--transition);
+}
+
+.todo-form input[type="text"]::placeholder {
+  color: var(--ink-faint);
+  font-weight: 300;
+  font-style: italic;
+}
+
+.todo-form input[type="text"]:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(200, 135, 62, 0.12);
+}
+
+.todo-form input[type="submit"] {
+  font-family: 'Source Sans 3', Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 0.7rem 1.5rem;
+  background: var(--amber);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.todo-form input[type="submit"]:hover {
+  background: var(--amber-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(200, 135, 62, 0.25);
+}
+
+.todo-form input[type="submit"]:active {
+  transform: translateY(0);
+}
+
+/* ── Todo list ── */
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--rule-light);
+  transition: all var(--transition);
+  animation: fadeIn 0.3s ease-out both;
+}
+
+.todo-item:last-child {
+  border-bottom: none;
+}
+
+.todo-item:hover {
+  padding-left: 0.25rem;
+}
+
+/* ── Checkbox ── */
+
+.todo-checkbox {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 2px solid var(--rule);
+  background: var(--cream);
+  cursor: pointer;
+  font-size: 0.875rem;
+  border-radius: 50%;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: transparent;
+  line-height: 1;
+}
+
+.todo-checkbox:hover {
+  border-color: var(--amber);
+  background: rgba(200, 135, 62, 0.06);
+}
+
+.todo-item.completed .todo-checkbox {
+  border-color: var(--sage);
+  background: var(--sage);
+  color: #fff;
+}
+
+/* ── Title ── */
+
+.todo-title {
+  flex: 1;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  transition: all var(--transition);
+  line-height: 1.4;
+}
+
+.todo-item.completed .todo-title {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+  color: var(--ink-faint);
+}
+
+/* ── Delete ── */
+
+.todo-delete {
+  font-family: 'Source Sans 3', Georgia, serif;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  opacity: 0;
+}
+
+.todo-item:hover .todo-delete {
+  opacity: 1;
+}
+
+.todo-delete:hover {
+  color: var(--rust);
+  border-color: var(--rust);
+  background: rgba(184, 74, 45, 0.04);
+}
+
+/* ── Empty state ── */
+
+.empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--ink-faint);
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 300;
+}
+
+.empty::before {
+  content: '~';
+  display: block;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-style: normal;
+  color: var(--rule);
+}
+
+/* ── Flash messages ── */
+
+.notice {
+  color: var(--sage);
+  background: var(--sage-light);
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  margin-bottom: 1.25rem;
+  border-left: 3px solid var(--sage);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.alert {
+  color: var(--rust);
+  background: #fdf0ed;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  margin-bottom: 1.25rem;
+  border-left: 3px solid var(--rust);
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* ═══════════════════════════════
+   Auth Pages (Sign in / Sign up / Passwords)
+   ═══════════════════════════════ */
+
+.auth-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  animation: fadeUp 0.5s ease-out;
+}
+
+.auth-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.01em;
+}
+
+.auth-brand-sub {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  font-weight: 300;
+  margin-bottom: 2.5rem;
+  font-style: italic;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 24rem;
+  background: var(--cream);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 2rem 2rem 1.75rem;
+  box-shadow: 0 2px 16px var(--shadow-soft), 0 1px 3px var(--shadow-med);
+}
+
+.auth-card h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+.auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-fields .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.auth-fields label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-light);
+  letter-spacing: 0.02em;
+}
+
+.auth-fields input[type="email"],
+.auth-fields input[type="password"] {
+  padding: 0.65rem 0.875rem;
+  font-family: 'Source Sans 3', Georgia, serif;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  outline: none;
+  transition: all var(--transition);
+}
+
+.auth-fields input[type="email"]::placeholder,
+.auth-fields input[type="password"]::placeholder {
+  color: var(--ink-faint);
+  font-weight: 300;
+}
+
+.auth-fields input[type="email"]:focus,
+.auth-fields input[type="password"]:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(200, 135, 62, 0.12);
+}
+
+.auth-submit {
+  font-family: 'Source Sans 3', Georgia, serif;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  background: var(--amber);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.02em;
+  margin-top: 0.5rem;
+}
+
+.auth-submit:hover {
+  background: var(--amber-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(200, 135, 62, 0.25);
+}
+
+.auth-submit:active {
+  transform: translateY(0);
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+.auth-link {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  margin-top: 0.5rem;
+  font-weight: 300;
+}
+
+.auth-link a {
+  color: var(--amber-deep);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.auth-link a:hover {
+  color: var(--amber);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ═══════════════════════════════
+   Animations
+   ═══════════════════════════════ */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Stagger todo items */
+.todo-item:nth-child(1) { animation-delay: 0.03s; }
+.todo-item:nth-child(2) { animation-delay: 0.06s; }
+.todo-item:nth-child(3) { animation-delay: 0.09s; }
+.todo-item:nth-child(4) { animation-delay: 0.12s; }
+.todo-item:nth-child(5) { animation-delay: 0.15s; }
+.todo-item:nth-child(6) { animation-delay: 0.18s; }
+.todo-item:nth-child(7) { animation-delay: 0.21s; }
+.todo-item:nth-child(8) { animation-delay: 0.24s; }
+.todo-item:nth-child(9) { animation-delay: 0.27s; }
+.todo-item:nth-child(10) { animation-delay: 0.30s; }
+
+/* ═══════════════════════════════
+   Responsive
+   ═══════════════════════════════ */
+
+@media (max-width: 640px) {
+  body {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  body::before,
+  body::after {
+    display: none;
+  }
+
+  .todos h1 {
+    font-size: 1.625rem;
+  }
+
+  .todo-delete {
+    opacity: 1;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+}

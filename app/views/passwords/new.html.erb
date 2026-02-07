@@ -1,0 +1,27 @@
+<div class="auth-container">
+  <div class="auth-brand">Todolist</div>
+  <div class="auth-brand-sub">Your tasks, beautifully organized</div>
+
+  <div class="auth-card">
+    <h1>Forgot your password?</h1>
+
+    <% if flash[:alert] %>
+      <p class="alert"><%= flash[:alert] %></p>
+    <% end %>
+    <% if flash[:notice] %>
+      <p class="notice"><%= flash[:notice] %></p>
+    <% end %>
+
+    <%= form_with url: passwords_path, class: "auth-fields" do |form| %>
+      <div class="field">
+        <%= form.label :email_address, "Email" %>
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %>
+      </div>
+      <%= form.submit "Email reset instructions", class: "auth-submit" %>
+    <% end %>
+
+    <div class="auth-footer">
+      <p class="auth-link"><%= link_to "Back to sign in", new_session_path %></p>
+    </div>
+  </div>
+</div>

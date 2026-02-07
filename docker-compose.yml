@@ -1,0 +1,16 @@
+# Development: edit on host, see changes in container.
+# Build once: docker compose build
+# Run: RAILS_MASTER_KEY=$(cat config/master.key) docker compose up
+
+services:
+  web:
+    image: todolist
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+    volumes:
+      - .:/rails
+    command: ["/bin/bash", "-c", "./bin/rails db:prepare && exec ./bin/rails server -b 0.0.0.0 -p 3000"]
